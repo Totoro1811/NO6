@@ -23,6 +23,19 @@
 							</el-input>
 						</div>
 					</div>
+					<div class="search_view">
+						<div class="search_label">
+							发送状态：
+						</div>
+						<div class="search_box">
+							<el-select class="search_inp" v-model="searchQuery.sendstatus" placeholder="全部" clearable>
+								<el-option label="待发送" :value="0"></el-option>
+								<el-option label="发送中" :value="1"></el-option>
+								<el-option label="发送成功" :value="2"></el-option>
+								<el-option label="发送失败" :value="3"></el-option>
+							</el-select>
+						</div>
+					</div>
 					<div class="search_btn_view">
 						<el-button class="search_btn" type="primary" @click="searchClick()" size="small">搜索</el-button>
 					</div>
@@ -32,526 +45,572 @@
 						<i class="iconfont icon-xinzeng1"></i>
 						新增
 					</el-button>
-					<el-button class="del_btn" type="danger" :disabled="selRows.length?false:true" @click="delClick(null)"  v-if="btnAuth('jiuzhentongzhi','删除')">
+					<el-button type="warning" @click="retryAllFailed" v-if="btnAuth('jiuzhentongzhi', '修改')">
+						<i class="el-icon-refresh"></i>
+						批量重试
+					</el-button>
+					<el-button class="del_btn" type="danger" :disabled="selRows.length ? false : true"
+						@click="delClick(null)" v-if="btnAuth('jiuzhentongzhi', '删除')">
 						<i class="iconfont icon-shanchu4"></i>
 						删除
 					</el-button>
 				</div>
 			</div>
-			<el-table
-				v-loading="listLoading"
-				border
-				:stripe='false'
-				@selection-change="handleSelectionChange"
-				ref="table"
-				v-if="btnAuth('jiuzhentongzhi','查看')"
-				:data="list"
-				@row-click="listChange">
+			<el-table v-loading="listLoading" border :stripe='false' @selection-change="handleSelectionChange" ref="table"
+				v-if="btnAuth('jiuzhentongzhi', '查看')" :data="list" @row-click="listChange">
 				<el-table-column :resizable='true' align="left" header-align="left" type="selection" width="55" />
 				<el-table-column label="序号" width="70" :resizable='true' align="left" header-align="left">
-					<template #default="scope">{{ (listQuery.page-1)*listQuery.limit+scope.$index + 1}}</template>
+					<template #default="scope">{{ (listQuery.page - 1) * listQuery.limit + scope.$index + 1 }}</template>
 				</el-table-column>
-				<el-table-column min-width="140"
-					:resizable='true'
-					:sortable='true'
-					align="left"
-					header-align="left"
-					prop="tongzhibianhao"
-					label="通知编号">
+				<el-table-column min-width="140" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="tongzhibianhao" label="通知编号">
 					<template #default="scope">
-						{{scope.row.tongzhibianhao}}
+						{{ scope.row.tongzhibianhao }}
 					</template>
 				</el-table-column>
-				<el-table-column min-width="140"
-					:resizable='true'
-					:sortable='true'
-					align="left"
-					header-align="left"
-					prop="yishengzhanghao"
-					label="医生账号">
+				<el-table-column min-width="140" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="yishengzhanghao" label="医生账号">
 					<template #default="scope">
-						{{scope.row.yishengzhanghao}}
+						{{ scope.row.yishengzhanghao }}
 					</template>
 				</el-table-column>
-				<el-table-column min-width="140"
-					:resizable='true'
-					:sortable='true'
-					align="left"
-					header-align="left"
-					prop="dianhua"
-					label="电话">
+				<el-table-column min-width="140" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="dianhua" label="电话">
 					<template #default="scope">
-						{{scope.row.dianhua}}
+						{{ scope.row.dianhua }}
 					</template>
 				</el-table-column>
-				<el-table-column min-width="140"
-					:resizable='true'
-					:sortable='true'
-					align="left"
-					header-align="left"
-					prop="jiuzhenshijian"
-					label="就诊时间">
+				<el-table-column min-width="140" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="jiuzhenshijian" label="就诊时间">
 					<template #default="scope">
-						{{scope.row.jiuzhenshijian}}
+						{{ scope.row.jiuzhenshijian }}
 					</template>
 				</el-table-column>
-				<el-table-column min-width="140"
-					:resizable='true'
-					:sortable='true'
-					align="left"
-					header-align="left"
-					prop="tongzhishijian"
-					label="通知时间">
+				<el-table-column min-width="140" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="tongzhishijian" label="通知时间">
 					<template #default="scope">
-						{{scope.row.tongzhishijian}}
+						{{ scope.row.tongzhishijian }}
 					</template>
 				</el-table-column>
-				<el-table-column min-width="140"
-					:resizable='true'
-					:sortable='true'
-					align="left"
-					header-align="left"
-					prop="zhanghao"
-					label="账号">
+				<el-table-column min-width="140" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="zhanghao" label="账号">
 					<template #default="scope">
-						{{scope.row.zhanghao}}
+						{{ scope.row.zhanghao }}
 					</template>
 				</el-table-column>
-				<el-table-column min-width="140"
-					:resizable='true'
-					:sortable='true'
-					align="left"
-					header-align="left"
-					prop="shouji"
-					label="手机">
+				<el-table-column min-width="140" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="shouji" label="手机">
 					<template #default="scope">
-						{{scope.row.shouji}}
+						{{ scope.row.shouji }}
 					</template>
 				</el-table-column>
-				<el-table-column min-width="140"
-					:resizable='true'
-					:sortable='true'
-					align="left"
-					header-align="left"
-					prop="tongzhibeizhu"
-					label="通知备注">
+				<el-table-column min-width="120" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="tongzhitype" label="通知类型">
 					<template #default="scope">
-						{{scope.row.tongzhibeizhu}}
+						<el-tag v-if="scope.row.tongzhitype == 1" type="success">预约成功通知</el-tag>
+						<el-tag v-else-if="scope.row.tongzhitype == 2" type="primary">就诊前一天提醒</el-tag>
+						<el-tag v-else-if="scope.row.tongzhitype == 3" type="warning">就诊前2小时提醒</el-tag>
+						<el-tag v-else type="info">未知</el-tag>
 					</template>
 				</el-table-column>
-				<el-table-column label="操作" width="300" :resizable='true' :sortable='true' align="left" header-align="left">
+				<el-table-column min-width="100" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="sendstatus" label="发送状态">
 					<template #default="scope">
-						<el-button class="view_btn" type="info" v-if=" btnAuth('jiuzhentongzhi','查看')" @click="infoClick(scope.row.id)">
+						<el-tag v-if="scope.row.sendstatus == 0" type="info">待发送</el-tag>
+						<el-tag v-else-if="scope.row.sendstatus == 1" type="warning">发送中</el-tag>
+						<el-tag v-else-if="scope.row.sendstatus == 2" type="success">发送成功</el-tag>
+						<el-tag v-else-if="scope.row.sendstatus == 3" type="danger">发送失败</el-tag>
+						<el-tag v-else type="info">未知</el-tag>
+					</template>
+				</el-table-column>
+				<el-table-column min-width="80" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="retrycount" label="重试次数">
+					<template #default="scope">
+						{{ scope.row.retrycount || 0 }}/{{ scope.row.maxretrycount || 3 }}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="lastsendtime" label="最后发送时间">
+					<template #default="scope">
+						{{ scope.row.lastsendtime || '-' }}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="180" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="errormessage" label="错误信息">
+					<template #default="scope">
+						{{ scope.row.errormessage || '-' }}
+					</template>
+				</el-table-column>
+				<el-table-column min-width="140" :resizable='true' :sortable='true' align="left" header-align="left"
+					prop="tongzhibeizhu" label="通知备注">
+					<template #default="scope">
+						{{ scope.row.tongzhibeizhu }}
+					</template>
+				</el-table-column>
+				<el-table-column label="操作" width="350" :resizable='true' :sortable='true' align="left" header-align="left">
+					<template #default="scope">
+						<el-button class="view_btn" type="info" v-if="btnAuth('jiuzhentongzhi', '查看')"
+							@click="infoClick(scope.row.id)">
 							<i class="iconfont icon-sousuo2"></i>
 							查看
 						</el-button>
-						<el-button class="edit_btn" type="primary" @click="editClick(scope.row.id)" v-if=" btnAuth('jiuzhentongzhi','修改')">
+						<el-button type="warning"
+							v-if="btnAuth('jiuzhentongzhi', '修改') && (scope.row.sendstatus == 0 || scope.row.sendstatus == 3)"
+							@click="manualRetry(scope.row.id)">
+							<i class="el-icon-refresh"></i>
+							重试
+						</el-button>
+						<el-button class="edit_btn" type="primary" @click="editClick(scope.row.id)"
+							v-if="btnAuth('jiuzhentongzhi', '修改')">
 							<i class="iconfont icon-xiugai5"></i>
-							修改						</el-button>
-						<el-button class="del_btn" type="danger" @click="delClick(scope.row.id)"  v-if="btnAuth('jiuzhentongzhi','删除')">
+							修改 </el-button>
+						<el-button class="del_btn" type="danger" @click="delClick(scope.row.id)"
+							v-if="btnAuth('jiuzhentongzhi', '删除')">
 							<i class="iconfont icon-shanchu4"></i>
-							删除						</el-button>
-						<el-button class="cross_btn" v-if="btnAuth('jiuzhentongzhi','签到')" type="success" @click="jiuzhenqiandaoCrossAddOrUpdateHandler(scope.row,'cross','','','','')">
+							删除 </el-button>
+						<el-button class="cross_btn" v-if="btnAuth('jiuzhentongzhi', '签到')" type="success"
+							@click="jiuzhenqiandaoCrossAddOrUpdateHandler(scope.row, 'cross', '', '', '', '')">
 							<i class="iconfont icon-dingdan3"></i>
 							签到
 						</el-button>
 					</template>
 				</el-table-column>
 			</el-table>
-			<el-pagination
-				background
-				:layout="layouts.join(',')"
-				:total="total"
-				:page-size="listQuery.limit"
-                v-model:current-page="listQuery.page"
-				prev-text="上一页"
-				next-text="下一页"
-				:hide-on-single-page="false"
-				:style='{}'
-				:page-sizes="[10, 20, 30, 40, 50, 100]"
-				@size-change="sizeChange"
-				@current-change="currentChange"  />
+			<el-pagination background :layout="layouts.join(',')" :total="total" :page-size="listQuery.limit"
+				v-model:current-page="listQuery.page" prev-text="上一页" next-text="下一页" :hide-on-single-page="false"
+				:style='{}' :page-sizes="[10, 20, 30, 40, 50, 100]" @size-change="sizeChange"
+				@current-change="currentChange" />
 		</div>
 		<formModel ref="formRef" @formModelChange="formModelChange"></formModel>
-		<jiuzhenqiandaoFormModel ref="jiuzhenqiandaoFormModelRef" @formModelChange="formModelChange"></jiuzhenqiandaoFormModel>
+		<jiuzhenqiandaoFormModel ref="jiuzhenqiandaoFormModelRef" @formModelChange="formModelChange">
+		</jiuzhenqiandaoFormModel>
 	</div>
 </template>
 <script setup>
-	import axios from 'axios'
-    import moment from "moment"
-	import {
-		reactive,
-		ref,
-		getCurrentInstance,
-		nextTick,
-		onMounted,
-		watch,
-		computed,
-	} from 'vue'
-	import {
-		useRoute,
-		useRouter
-	} from 'vue-router'
-	import {
-		ElMessageBox
-	} from 'element-plus'
-	import {
-		useStore
-	} from 'vuex';
-	const store = useStore()
-	const user = computed(()=>store.getters['user/session'])
-	const avatar = ref(store.state.user.avatar)
-	const context = getCurrentInstance()?.appContext.config.globalProperties;
-	import formModel from './formModel.vue'
-	//基础信息
+import axios from 'axios'
+import moment from "moment"
+import {
+	reactive,
+	ref,
+	getCurrentInstance,
+	nextTick,
+	onMounted,
+	watch,
+	computed,
+} from 'vue'
+import {
+	useRoute,
+	useRouter
+} from 'vue-router'
+import {
+	ElMessageBox
+} from 'element-plus'
+import {
+	useStore
+} from 'vuex';
+const store = useStore()
+const user = computed(() => store.getters['user/session'])
+const avatar = ref(store.state.user.avatar)
+const context = getCurrentInstance()?.appContext.config.globalProperties;
+import formModel from './formModel.vue'
+//基础信息
 
-	const tableName = 'jiuzhentongzhi'
-	const formName = '就诊通知'
-	const route = useRoute()
-	//基础信息
-	onMounted(()=>{
+const tableName = 'jiuzhentongzhi'
+const formName = '就诊通知'
+const route = useRoute()
+//基础信息
+onMounted(() => {
+})
+//列表数据
+const list = ref(null)
+const table = ref(null)
+const listQuery = ref({
+	page: 1,
+	limit: 10,
+	sort: 'id',
+	order: 'desc'
+})
+const searchQuery = ref({})
+const selRows = ref([])
+const listLoading = ref(false)
+const listChange = (row) => {
+	nextTick(() => {
+		//table.value.clearSelection()
+		table.value.toggleRowSelection(row)
 	})
-	//列表数据
-	const list = ref(null)
-	const table = ref(null)
-	const listQuery = ref({
-		page: 1,
-		limit: 10,
-		sort: 'id',
-		order: 'desc'
+}
+//列表
+const getList = () => {
+	listLoading.value = true
+	let params = JSON.parse(JSON.stringify(listQuery.value))
+	params['sort'] = 'id'
+	params['order'] = 'desc'
+	if (searchQuery.value.yishengzhanghao && searchQuery.value.yishengzhanghao != '') {
+		params['yishengzhanghao'] = '%' + searchQuery.value.yishengzhanghao + '%'
+	}
+	if (searchQuery.value.zhanghao && searchQuery.value.zhanghao != '') {
+		params['zhanghao'] = '%' + searchQuery.value.zhanghao + '%'
+	}
+	if (searchQuery.value.sendstatus !== '' && searchQuery.value.sendstatus !== null && searchQuery.value.sendstatus !== undefined) {
+		params['sendstatus'] = searchQuery.value.sendstatus
+	}
+	context.$http({
+		url: `${tableName}/page`,
+		method: 'get',
+		params: params
+	}).then(res => {
+		listLoading.value = false
+		list.value = res.data.data.list
+		total.value = Number(res.data.data.total)
 	})
-	const searchQuery = ref({})
-	const selRows = ref([])
-	const listLoading = ref(false)
-	const listChange = (row) =>{
-		nextTick(()=>{
-			//table.value.clearSelection()
-			table.value.toggleRowSelection(row)
-		})
-	}
-	//列表
-	const getList = () => {
-		listLoading.value = true
-		let params = JSON.parse(JSON.stringify(listQuery.value))
-		params['sort'] = 'id'
-		params['order'] = 'desc'
-		if(searchQuery.value.yishengzhanghao&&searchQuery.value.yishengzhanghao!=''){
-			params['yishengzhanghao'] = '%' + searchQuery.value.yishengzhanghao + '%'
-		}
-		if(searchQuery.value.zhanghao&&searchQuery.value.zhanghao!=''){
-			params['zhanghao'] = '%' + searchQuery.value.zhanghao + '%'
-		}
-		context.$http({
-			url: `${tableName}/page`,
-			method: 'get',
-			params: params
-		}).then(res => {
-			listLoading.value = false
-			list.value = res.data.data.list
-			total.value = Number(res.data.data.total)
-		})
-	}
-	//删
-	const delClick = (id) => {
-		let ids = ref([])
-		if (id) {
-			ids.value = [id]
+}
+//删
+const delClick = (id) => {
+	let ids = ref([])
+	if (id) {
+		ids.value = [id]
+	} else {
+		if (selRows.value.length) {
+			for (let x in selRows.value) {
+				ids.value.push(selRows.value[x].id)
+			}
 		} else {
-			if (selRows.value.length) {
-				for (let x in selRows.value) {
-					ids.value.push(selRows.value[x].id)
-				}
-			} else {
-				return false
-			}
+			return false
 		}
-		ElMessageBox.confirm(`是否删除选中${formName}`, '提示', {
-			confirmButtonText: '是',
-			cancelButtonText: '否',
-			type: 'warning',
-		}).then(() => {
-			context.$http({
-				url: `${tableName}/delete`,
-				method: 'post',
-				data: ids.value
-			}).then(res => {
-				context?.$toolUtil.message('删除成功', 'success',()=>{
-					getList()
-				})
+	}
+	ElMessageBox.confirm(`是否删除选中${formName}`, '提示', {
+		confirmButtonText: '是',
+		cancelButtonText: '否',
+		type: 'warning',
+	}).then(() => {
+		context.$http({
+			url: `${tableName}/delete`,
+			method: 'post',
+			data: ids.value
+		}).then(res => {
+			context?.$toolUtil.message('删除成功', 'success', () => {
+				getList()
 			})
-		}).catch(_ => {})
-	}
-	//多选
-	const handleSelectionChange = (e) => {
-		selRows.value = e
-	}
-	//列表数据
-	//分页
-	const total = ref(0)
-	const layouts = ref(["total","prev","pager","next","sizes","jumper"])
-	const sizeChange = (size) => {
-		listQuery.value.limit = size
-		getList()
-	}
-	const currentChange = (page) => {
-		listQuery.value.page = page
-		getList()
-	}
-	//分页
-	//权限验证
-	const btnAuth = (e,a)=>{
-		return context?.$toolUtil.isAuth(e,a)
-	}
-	//搜索
-	const searchClick = () => {
-		listQuery.value.page = 1
-		getList()
-	}
-	//表单
-	const formRef = ref(null)
-	const formModelChange=()=>{
-		searchClick()
-	}
-	const addClick = ()=>{
-		formRef.value.init()
-	}
-	const editClick = (id=null)=>{
-		if(id){
-			formRef.value.init(id,'edit')
-			return
-		}
-		if(selRows.value.length){
-			formRef.value.init(selRows.value[0].id,'edit')
-		}
-	}
-
-	const infoClick = (id=null)=>{
-		if(id){
-			formRef.value.init(id,'info')
-		}
-		else if(selRows.value.length){
-			formRef.value.init(selRows.value[0].id,'info')
-		}
-	}
-	// 表单
-	// 预览文件
-	const preClick = (file) =>{
-		if(!file){
-			context?.$toolUtil.message('文件不存在','error')
-		}
-		window.open(context?.$config.url + file)
-	}
-	// 下载文件
-	const download = (file) => {
-		if(!file){
-			context?.$toolUtil.message('文件不存在','error')
-		}
-		let arr = file.replace(new RegExp('file/', "g"), "")
-		axios.get((location.href.split(context?.$config.name).length>1 ? location.href.split(context?.$config.name)[0] :'') + context?.$config.name + '/file/download?fileName=' + arr, {
-			headers: {
-				token: context?.$toolUtil.storageGet('Token')
-			},
-			responseType: "blob"
-		}).then(({
-			data
-		}) => {
-			const binaryData = [];
-			binaryData.push(data);
-			const objectUrl = window.URL.createObjectURL(new Blob(binaryData, {
-				type: 'application/pdf;chartset=UTF-8'
-			}))
-			const a = document.createElement('a')
-			a.href = objectUrl
-			a.download = arr
-			// a.click()
-			// 下面这个写法兼容火狐
-			a.dispatchEvent(new MouseEvent('click', {
-				bubbles: true,
-				cancelable: true,
-				view: window
-			}))
-			window.URL.revokeObjectURL(data)
 		})
+	}).catch(_ => { })
+}
+
+//手动重试单个通知
+const manualRetry = (id) => {
+	ElMessageBox.confirm('是否重试该通知?', '提示', {
+		confirmButtonText: '是',
+		cancelButtonText: '否',
+		type: 'warning',
+	}).then(() => {
+		context.$http({
+			url: `${tableName}/manualRetry`,
+			method: 'post',
+			data: id
+		}).then(res => {
+			context?.$toolUtil.message('重试成功', 'success', () => {
+				getList()
+			})
+		})
+	}).catch(_ => { })
+}
+
+//批量重试所有失败通知
+const retryAllFailed = () => {
+	ElMessageBox.confirm('是否批量重试所有失败的通知?', '提示', {
+		confirmButtonText: '是',
+		cancelButtonText: '否',
+		type: 'warning',
+	}).then(() => {
+		context.$http({
+			url: `${tableName}/retryAllFailed`,
+			method: 'post'
+		}).then(res => {
+			context?.$toolUtil.message('批量重试完成', 'success', () => {
+				getList()
+			})
+		})
+	}).catch(_ => { })
+}
+//多选
+const handleSelectionChange = (e) => {
+	selRows.value = e
+}
+//列表数据
+//分页
+const total = ref(0)
+const layouts = ref(["total", "prev", "pager", "next", "sizes", "jumper"])
+const sizeChange = (size) => {
+	listQuery.value.limit = size
+	getList()
+}
+const currentChange = (page) => {
+	listQuery.value.page = page
+	getList()
+}
+//分页
+//权限验证
+const btnAuth = (e, a) => {
+	return context?.$toolUtil.isAuth(e, a)
+}
+//搜索
+const searchClick = () => {
+	listQuery.value.page = 1
+	getList()
+}
+//表单
+const formRef = ref(null)
+const formModelChange = () => {
+	searchClick()
+}
+const addClick = () => {
+	formRef.value.init()
+}
+const editClick = (id = null) => {
+	if (id) {
+		formRef.value.init(id, 'edit')
+		return
 	}
-	import jiuzhenqiandaoFormModel from '@/views/jiuzhenqiandao/formModel'
-	const jiuzhenqiandaoFormModelRef = ref(null)
-    const jiuzhenqiandaoCrossAddOrUpdateHandler = (row,type,crossOptAudit,crossOptPay,statusColumnName,tips,statusColumnValue) => {
-		if(statusColumnName!=''&&!statusColumnName.startsWith("[")) {
-			var obj = row
-			for (var o in obj){
-				if(o==statusColumnName && obj[o]==statusColumnValue){
-					context?.$toolUtil.message(tips,'error')
-					return;
-				}
+	if (selRows.value.length) {
+		formRef.value.init(selRows.value[0].id, 'edit')
+	}
+}
+
+const infoClick = (id = null) => {
+	if (id) {
+		formRef.value.init(id, 'info')
+	}
+	else if (selRows.value.length) {
+		formRef.value.init(selRows.value[0].id, 'info')
+	}
+}
+// 表单
+// 预览文件
+const preClick = (file) => {
+	if (!file) {
+		context?.$toolUtil.message('文件不存在', 'error')
+	}
+	window.open(context?.$config.url + file)
+}
+// 下载文件
+const download = (file) => {
+	if (!file) {
+		context?.$toolUtil.message('文件不存在', 'error')
+	}
+	let arr = file.replace(new RegExp('file/', "g"), "")
+	axios.get((location.href.split(context?.$config.name).length > 1 ? location.href.split(context?.$config.name)[0] : '') + context?.$config.name + '/file/download?fileName=' + arr, {
+		headers: {
+			token: context?.$toolUtil.storageGet('Token')
+		},
+		responseType: "blob"
+	}).then(({
+		data
+	}) => {
+		const binaryData = [];
+		binaryData.push(data);
+		const objectUrl = window.URL.createObjectURL(new Blob(binaryData, {
+			type: 'application/pdf;chartset=UTF-8'
+		}))
+		const a = document.createElement('a')
+		a.href = objectUrl
+		a.download = arr
+		// a.click()
+		// 下面这个写法兼容火狐
+		a.dispatchEvent(new MouseEvent('click', {
+			bubbles: true,
+			cancelable: true,
+			view: window
+		}))
+		window.URL.revokeObjectURL(data)
+	})
+}
+import jiuzhenqiandaoFormModel from '@/views/jiuzhenqiandao/formModel'
+const jiuzhenqiandaoFormModelRef = ref(null)
+const jiuzhenqiandaoCrossAddOrUpdateHandler = (row, type, crossOptAudit, crossOptPay, statusColumnName, tips, statusColumnValue) => {
+	if (statusColumnName != '' && !statusColumnName.startsWith("[")) {
+		var obj = row
+		for (var o in obj) {
+			if (o == statusColumnName && obj[o] == statusColumnValue) {
+				context?.$toolUtil.message(tips, 'error')
+				return;
 			}
 		}
-		nextTick(()=>{
-			jiuzhenqiandaoFormModelRef.value.init(row.id,'cross','签到',row,'jiuzhentongzhi',statusColumnName,tips,statusColumnValue)
-		})
-    }
-	//初始化
-	const init = () => {
-		getList()
 	}
-	init()
+	nextTick(() => {
+		jiuzhenqiandaoFormModelRef.value.init(row.id, 'cross', '签到', row, 'jiuzhentongzhi', statusColumnName, tips, statusColumnValue)
+	})
+}
+//初始化
+const init = () => {
+	getList()
+}
+init()
 </script>
 <style lang="scss" scoped>
+// 操作盒子
+.list_search_view {
 
-	// 操作盒子
-	.list_search_view {
-		// 搜索盒子
-		.search_form {
-			// 子盒子
-			.search_view {
-				// 搜索label
-				.search_label {
-				}
-				// 搜索item
-				.search_box {
-					// 输入框
-					:deep(.search_inp) {
-					}
-				}
-			}
-			// 搜索按钮盒子
-			.search_btn_view {
-				// 搜索按钮
-				.search_btn {
-				}
-				// 搜索按钮-悬浮
-				.search_btn:hover {
-				}
+	// 搜索盒子
+	.search_form {
+
+		// 子盒子
+		.search_view {
+
+			// 搜索label
+			.search_label {}
+
+			// 搜索item
+			.search_box {
+
+				// 输入框
+				:deep(.search_inp) {}
 			}
 		}
-		//头部按钮盒子
-		.btn_view {
-			// 其他
-			:deep(.el-button--default){
-			}
-			// 其他-悬浮
-			:deep(.el-button--default:hover){
-			}
-			// 新增
-			:deep(.el-button--success){
-			}
-			// 新增-悬浮
-			:deep(.el-button--success:hover){
-			}
-			// 删除
-			:deep(.el-button--danger){
-			}
-			// 删除-悬浮
-			:deep(.el-button--danger:hover){
-			}
-			// 统计
-			:deep(.el-button--warning){
-			}
-			// 统计-悬浮
-			:deep(.el-button--warning:hover){
-			}
+
+		// 搜索按钮盒子
+		.search_btn_view {
+
+			// 搜索按钮
+			.search_btn {}
+
+			// 搜索按钮-悬浮
+			.search_btn:hover {}
 		}
 	}
-	// 表格样式
-	.el-table {
-		:deep(.el-table__header-wrapper) {
-			thead {
-				tr {
-					th {
-						.cell {
-						}
-					}
-				}
-			}
-		}
-		:deep(.el-table__body-wrapper) {
-			tbody {
-				tr {
-					td {
-						.cell {
-							// 编辑
-							.el-button--primary {
-							}
-							// 编辑-悬浮
-							.el-button--primary:hover {
-							}
-							// 详情
-							.el-button--info {
-							}
-							// 详情-悬浮
-							.el-button--info:hover {
-							}
-							// 删除
-							.el-button--danger {
-							}
-							// 删除-悬浮
-							.el-button--danger:hover {
-							}
-							// 跨表
-							.el-button--success {
-							}
-							// 跨表-悬浮
-							.el-button--success:hover {
-							}
-							// 操作
-							.el-button--warning {
-							}
-							// 操作-悬浮
-							.el-button--warning:hover {
-							}
-						}
-					}
-				}
-				tr:hover {
-					td {
-					}
+
+	//头部按钮盒子
+	.btn_view {
+
+		// 其他
+		:deep(.el-button--default) {}
+
+		// 其他-悬浮
+		:deep(.el-button--default:hover) {}
+
+		// 新增
+		:deep(.el-button--success) {}
+
+		// 新增-悬浮
+		:deep(.el-button--success:hover) {}
+
+		// 删除
+		:deep(.el-button--danger) {}
+
+		// 删除-悬浮
+		:deep(.el-button--danger:hover) {}
+
+		// 统计
+		:deep(.el-button--warning) {}
+
+		// 统计-悬浮
+		:deep(.el-button--warning:hover) {}
+	}
+}
+
+// 表格样式
+.el-table {
+	:deep(.el-table__header-wrapper) {
+		thead {
+			tr {
+				th {
+					.cell {}
 				}
 			}
 		}
 	}
-	// 分页器
-	.el-pagination {
-		// 总页码
-		:deep(.el-pagination__total) {
-		}
-		// 上一页
-		:deep(.btn-prev) {
-		}
-		// 下一页
-		:deep(.btn-next) {
-		}
-		// 上一页禁用
-		:deep(.btn-prev:disabled) {
-		}
-		// 下一页禁用
-		:deep(.btn-next:disabled) {
-		}
-		// 页码
-		:deep(.el-pager) {
-			// 数字
-			.number {
+
+	:deep(.el-table__body-wrapper) {
+		tbody {
+			tr {
+				td {
+					.cell {
+
+						// 编辑
+						.el-button--primary {}
+
+						// 编辑-悬浮
+						.el-button--primary:hover {}
+
+						// 详情
+						.el-button--info {}
+
+						// 详情-悬浮
+						.el-button--info:hover {}
+
+						// 删除
+						.el-button--danger {}
+
+						// 删除-悬浮
+						.el-button--danger:hover {}
+
+						// 跨表
+						.el-button--success {}
+
+						// 跨表-悬浮
+						.el-button--success:hover {}
+
+						// 操作
+						.el-button--warning {}
+
+						// 操作-悬浮
+						.el-button--warning:hover {}
+					}
+				}
 			}
-			// 数字悬浮
-			.number:hover {
-			}
-			// 选中
-			.number.is-active {
-			}
-		}
-		// sizes
-		:deep(.el-pagination__sizes) {
-			display: inline-block;
-			vertical-align: top;
-			font-size: 13px;
-			line-height: 28px;
-			height: 28px;
-			.el-select {
-			}
-		}
-		// 跳页
-		:deep(.el-pagination__jump) {
-			// 输入框
-			.el-input {
+
+			tr:hover {
+				td {}
 			}
 		}
 	}
+}
+
+// 分页器
+.el-pagination {
+
+	// 总页码
+	:deep(.el-pagination__total) {}
+
+	// 上一页
+	:deep(.btn-prev) {}
+
+	// 下一页
+	:deep(.btn-next) {}
+
+	// 上一页禁用
+	:deep(.btn-prev:disabled) {}
+
+	// 下一页禁用
+	:deep(.btn-next:disabled) {}
+
+	// 页码
+	:deep(.el-pager) {
+
+		// 数字
+		.number {}
+
+		// 数字悬浮
+		.number:hover {}
+
+		// 选中
+		.number.is-active {}
+	}
+
+	// sizes
+	:deep(.el-pagination__sizes) {
+		display: inline-block;
+		vertical-align: top;
+		font-size: 13px;
+		line-height: 28px;
+		height: 28px;
+
+		.el-select {}
+	}
+
+	// 跳页
+	:deep(.el-pagination__jump) {
+
+		// 输入框
+		.el-input {}
+	}
+}
 </style>

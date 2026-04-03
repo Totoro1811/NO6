@@ -103,6 +103,44 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 					
 	private String tongzhibeizhu;
 	
+	/**
+	 * 发送状态：0-待发送，1-发送中，2-发送成功，3-发送失败
+	 */
+					
+	private Integer sendstatus;
+	
+	/**
+	 * 重试次数
+	 */
+					
+	private Integer retrycount;
+	
+	/**
+	 * 最大重试次数
+	 */
+					
+	private Integer maxretrycount;
+	
+	/**
+	 * 最后发送时间
+	 */
+				
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat 		
+	private Date lastsendtime;
+	
+	/**
+	 * 错误信息
+	 */
+					
+	private String errormessage;
+	
+	/**
+	 * 通知类型：1-预约成功通知，2-就诊前一天提醒，3-就诊前2小时提醒
+	 */
+					
+	private Integer tongzhitype;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -216,6 +254,84 @@ public class JiuzhentongzhiEntity<T> implements Serializable {
 	 */
 	public String getTongzhibeizhu() {
 		return tongzhibeizhu;
+	}
+	
+	/**
+	 * 设置：发送状态
+	 */
+	public void setSendstatus(Integer sendstatus) {
+		this.sendstatus = sendstatus;
+	}
+	/**
+	 * 获取：发送状态
+	 */
+	public Integer getSendstatus() {
+		return sendstatus;
+	}
+	
+	/**
+	 * 设置：重试次数
+	 */
+	public void setRetrycount(Integer retrycount) {
+		this.retrycount = retrycount;
+	}
+	/**
+	 * 获取：重试次数
+	 */
+	public Integer getRetrycount() {
+		return retrycount;
+	}
+	
+	/**
+	 * 设置：最大重试次数
+	 */
+	public void setMaxretrycount(Integer maxretrycount) {
+		this.maxretrycount = maxretrycount;
+	}
+	/**
+	 * 获取：最大重试次数
+	 */
+	public Integer getMaxretrycount() {
+		return maxretrycount;
+	}
+	
+	/**
+	 * 设置：最后发送时间
+	 */
+	public void setLastsendtime(Date lastsendtime) {
+		this.lastsendtime = lastsendtime;
+	}
+	/**
+	 * 获取：最后发送时间
+	 */
+	public Date getLastsendtime() {
+		return lastsendtime;
+	}
+	
+	/**
+	 * 设置：错误信息
+	 */
+	public void setErrormessage(String errormessage) {
+		this.errormessage = errormessage;
+	}
+	/**
+	 * 获取：错误信息
+	 */
+	public String getErrormessage() {
+		return errormessage;
+	}
+	
+	/**
+	 * 设置：通知类型
+	 */
+	public void setTongzhitype(Integer tongzhitype) {
+		this.tongzhitype = tongzhitype;
+	}
+	/**
+	 * 获取：通知类型
+	 */
+	public Integer getTongzhitype() {
+		return tongzhitype;
 	}
 
 }
