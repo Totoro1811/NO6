@@ -28,6 +28,7 @@ import com.cl.entity.JiuzhentongzhiEntity;
 import com.cl.entity.view.JiuzhentongzhiView;
 
 import com.cl.service.JiuzhentongzhiService;
+import com.cl.service.NotificationService;
 import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
@@ -47,6 +48,8 @@ import com.cl.utils.CommonUtil;
 public class JiuzhentongzhiController {
     @Autowired
     private JiuzhentongzhiService jiuzhentongzhiService;
+    @Autowired
+    private NotificationService notificationService;
 
 
 
@@ -191,14 +194,35 @@ public class JiuzhentongzhiController {
         return R.ok();
     }
     
+    /**
+     * 手动重试发送失败的通知
+     */
+    @RequestMapping("/manualRetry")
+    @SysLog("手动重试通知")
+    public R manualRetry(@RequestBody Long id){
+        notificationService.manualRetry(id);
+        return R.ok("重试成功");
+    }
+    
+    /**
+     * 获取所有发送失败的通知
+     */
+    @RequestMapping("/getFailedNotifications")
+    public R getFailedNotifications(){
+        return R.ok().put("data", notificationService.getFailedNotifications());
+    }
+    
+    /**
+     * 批量重试所有失败的通知
+     */
+    @RequestMapping("/retryAllFailed")
+    @SysLog("批量重试通知")
+    public R retryAllFailed(){
+        notificationService.retryFailedNotifications();
+        return R.ok("批量重试完成");
+    }
+    
 	
-
-
-
-
-
-
-
-
+	
 
 }
